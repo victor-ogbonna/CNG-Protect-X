@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CNG-Protect X Safety Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.22.10/babel.min.js"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const CNGProtectXDashboard = () => {
+      const [sensorData, setSensorData] = useState({
+        temp: 28.80,
+        humi: 57.00,
+        gas: 379,
+        dist: 14.84,
+        risk: "SAFE"
+      });
+      const [events, setEvents] = useState([]);
+
+      useEffect(() => {
+        setEvents([
+          { timestamp: new Date().toLocaleString(), data: sensorData }
+        ]);
+      }, [sensorData]);
+
+      return (
+        <div className="container mx-auto p-4">
+          <h1 className="text-3xl font-bold text-center mb-6">CNG-Protect X Safety Dashboard</h1>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-white p-4 rounded shadow">
+              <h2 className="text-xl font-semibold mb-2">Vehicle Sensors</h2>
+              <p>Engine Temp: {sensorData.temp} °C</p>
+              <p>Humidity: {sensorData.humi} %</p>
+              <p>Gas Leak: {sensorData.gas} ppm ({sensorData.gas > 400 ? "HIGH!" : "OK"})</p>
+              <p>Proximity: {sensorData.dist} cm ({sensorData.dist < 10 ? "RISK" : "OK"})</p>
+              <p className={`font-bold ${sensorData.risk === "EXPLOSION" ? "text-red-600" : sensorData.risk === "CAUTION" ? "text-yellow-600" : "text-green-600"}`}>Risk: {sensorData.risk}</p>
+            </div>
+            <div className="bg-white p-4 rounded shadow">
+              <h2 className="text-xl font-semibold mb-2">Hedera HCS Logs</h2>
+              {events.length > 0 ? (
+                <ul>
+                  {events.map((e, i) => (
+                    <li key={i} className="mb-2">
+                      <p><strong>Time:</strong> {e.timestamp}</p>
+                      <p>Temp: {e.data.temp} °C, Gas: {e.data.gas} ppm, Prox: {e.data.dist} cm, Risk: {e.data.risk}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No events yet. Submit via HCS!</p>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    ReactDOM.render(<CNGProtectXDashboard />, document.getElementById("root"));
+  </script>
+</body>
+</html>
